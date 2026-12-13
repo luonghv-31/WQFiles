@@ -2136,6 +2136,8 @@ static void wq_open_custom_inspector(UIViewController *host, NSString *path, UIV
     NSString *path = _path;
     NSMutableArray<UIMenuElement *> *menuItems = [NSMutableArray new];
     if (!self.readOnly && !_backupStorage) {
+        [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"New Symlink") image:[UIImage systemImageNamed:@"link"] identifier:nil
+                      handler:^(UIAction *__unused a) { [weakSelf promptNewSymlink]; }]];
         [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"New Folder") image:[UIImage systemImageNamed:@"folder.badge.plus"] identifier:nil
                           handler:^(UIAction *__unused a) { [weakSelf promptNewFolder]; }]];
         [menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"Import Files") image:[UIImage systemImageNamed:@"square.and.arrow.down"] identifier:nil
@@ -3909,8 +3911,7 @@ static NSString *wq_sqlite_set_key(NSString *path)
     [self presentViewController:alert animated:YES completion:nil];
 }
 
-[menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"New Symlink") image:[UIImage systemImageNamed:@"link"] identifier:nil
-                      handler:^(UIAction *__unused a) { [weakSelf promptNewSymlink]; }]];
+
 
 - (void)renameSelectedFile
 {
