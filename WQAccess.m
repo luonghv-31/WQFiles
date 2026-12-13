@@ -1947,6 +1947,34 @@ BOOL wq_create_dir(NSString *path, NSString **errorText)
     return rc == 0;
 }
 
+
+// WQAccess.m, mô phỏng wq_create_dir nhưng dùng symlinkat thay vì mkdirat
+BOOL wq_create_symlink(NSString *path, NSString *target, NSString **errorText)
+{
+    if (wq_is_backup_storage_path(path)) {
+        if (errorText) *errorText = WQLocalized(@"Backup storage cannot be modified through the file browser.");
+        return NO;
+    }
+    if (!WQAbsolutePathGrammar(WQCanonicalVarPath(path))) {
+        if (errorText) *errorText = WQLocalized(@"Invalid file path");
+        return NO;
+    }
+    NSString *parentPath = path.stringByDeletingLastPathComponent;
+    int parent = wq_open_directory_flags(parentPath, O_SEARCH);
+    if (parent < 0) { if (errorText) *errorText = wq_errno(errno); return NO; }
+    const char *name = path.lastPathComponent.fileSystemRepresentation;
+    int rc = symlinkat(target.fileSystemRepresentation, parent, name);
+    if (rc != 0 && wq_is_denied(errno) && wq_grant(parentPath))
+        rc = symlinkat(target.fileSystemRepresentation, parent, name);
+    int err = errno;
+    if (rc == 0 && fsync(parent) != 0) { rc = -1; err = errno; }
+    close(parent);
+    wq_log(@"symlink: %@ -> %@ -> %@", path, target, rc == 0 ? @"OK" : wq_errno(err));
+    if (rc != 0 && errorText) *errorText = wq_errno(err);
+    return rc == 0;
+}
+
+
 NSDictionary<NSString *, NSNumber *> *wq_identity_for_stat(const struct stat *st)
 {
     return @{ @"device": @(st->st_dev), @"inode": @(st->st_ino), @"type": @(st->st_mode & S_IFMT) };
