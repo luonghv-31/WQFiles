@@ -354,4 +354,7 @@ WQMeasureResult wq_measure_tree_resumable(NSString *dir, NSString *scope, NSStri
 void wq_scan_set_paused(BOOL paused);
 BOOL wq_scan_wait(WQScanCancellation *_Nullable cancellation);
 
+// WQAccess.h, cạnh khai báo wq_create_dir
+BOOL wq_create_symlink(NSString *path, NSString *target, NSString *_Nullable *_Nullable errorText);
+
 NS_ASSUME_NONNULL_END
