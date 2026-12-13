@@ -2247,6 +2247,23 @@ static void wq_open_custom_inspector(UIViewController *host, NSString *path, UIV
     _reloadKeepsSizes = YES;
     [self reload];
 }
+//comment
+- (void)promptNewSymlink
+{
+    UIAlertController *alert = wq_alert_controller(@"New Symlink", _path, UIAlertControllerStyleAlert);
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *f) { f.placeholder = WQLocalizedNullable(@"Name"); }];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *f) { f.placeholder = WQLocalizedNullable(@"Target path"); }];
+    [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
+    __weak UIAlertController *weakAlert = alert;
+    [alert addAction:wq_alert_action(@"Create", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
+        NSString *name = weakAlert.textFields.firstObject.text;
+        NSString *target = weakAlert.textFields.lastObject.text;
+        if (name.length == 0 || [name containsString:@"/"] || target.length == 0) return;
+        NSString *path = [self->_path stringByAppendingPathComponent:name];
+        [self runIO:^BOOL(NSString **error) { return wq_create_symlink(path, target, error); } failure:WQLocalizedNullable(@"Cannot create symlink")];
+    })];
+    [self presentViewController:alert animated:YES completion:nil];
+}
 
 - (void)viewDidAppear:(BOOL)animated
 {
