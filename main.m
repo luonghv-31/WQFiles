@@ -3909,6 +3909,9 @@ static NSString *wq_sqlite_set_key(NSString *path)
     [self presentViewController:alert animated:YES completion:nil];
 }
 
+[menuItems addObject:[UIAction actionWithTitle:WQLocalizedNullable(@"New Symlink") image:[UIImage systemImageNamed:@"link"] identifier:nil
+                      handler:^(UIAction *__unused a) { [weakSelf promptNewSymlink]; }]];
+
 - (void)renameSelectedFile
 {
     NSString *path = [self selectedFilePaths].firstObject;
