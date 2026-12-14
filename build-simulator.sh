@@ -9,7 +9,7 @@ cd "$ROOT"
 # Simulator-only build target: iOS 17, x86_64 (Intel Mac host — the
 # Simulator runs as a native process on the host CPU, so an Intel Mac runs
 # the x86_64 slice of the simulator runtime, not arm64-simulator).
-SIM_IOS_VERSION=26
+SIM_IOS_VERSION=17.0
 SIM_ARCH=x86_64
 OUT_APP=${WQFILES_SIM_APP:-"$ROOT/build-sim/WQFiles.app"}
 # Packaged as Payload/WQFiles.app so it's a single file to download — NOT a
@@ -52,6 +52,11 @@ xcrun --sdk iphonesimulator clang -fobjc-arc -fmodules -fmodules-cache-path="$OU
     -L "$SDK/usr/lib/swift" -L "$SWIFT_COMPAT_LIBS" -Xlinker -rpath -Xlinker /usr/lib/swift -lsqlite3 -lz -o "$APP/WQFiles"
 
 cp Info.plist "$APP/Info.plist"
+# Device Info.plist says MinimumOSVersion 15.0 (release build policy); this
+# Simulator build's binary is actually built with a 17.0 minimum, so the
+# plist has to say 17.0 too, or Simulator could try to install it on an
+# iOS <17 runtime and crash on a missing symbol instead of refusing to install.
+/usr/libexec/PlistBuddy -c "Set :MinimumOSVersion $SIM_IOS_VERSION" "$APP/Info.plist"
 
 SWIFT_TOOLCHAIN=$(dirname "$(dirname "$(dirname "$(xcrun --sdk iphonesimulator --find swiftc)")")")
 XCODE_BUILD=$(xcodebuild -version 2>/dev/null | awk '/Build version/ { print $3 }') || true
