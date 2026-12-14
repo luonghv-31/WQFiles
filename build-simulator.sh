@@ -9,7 +9,7 @@ cd "$ROOT"
 # Simulator-only build target: iOS 17, x86_64 (Intel Mac host — the
 # Simulator runs as a native process on the host CPU, so an Intel Mac runs
 # the x86_64 slice of the simulator runtime, not arm64-simulator).
-SIM_IOS_VERSION=17.0
+SIM_IOS_VERSION=26
 SIM_ARCH=x86_64
 OUT_APP=${WQFILES_SIM_APP:-"$ROOT/build-sim/WQFiles.app"}
 # Packaged as Payload/WQFiles.app so it's a single file to download — NOT a
