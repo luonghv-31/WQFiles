@@ -45,7 +45,7 @@ jobs:
     # Intel (x86_64) runner — macos-13 is GitHub's last Intel image.
     # macos-14+/macos-latest are Apple Silicon and build arm64-simulator
     # instead, which won't match an Intel Mac's Simulator.
-    runs-on: macos-13
+    runs-on: macos-latest
 
     steps:
       - name: Checkout code
