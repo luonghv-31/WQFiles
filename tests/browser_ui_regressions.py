@@ -178,6 +178,8 @@ require((ROOT / "WQAccess.m").read_text(), "BOOL moved = !error && wq_move_expec
         "Move Here revalidates the picked identity")
 require(main, "wq_delete_tree_expecting(path, wq_identity_at(identities, i)", "folder delete revalidates the selected identity")
 require(main, "wq_rename_expecting(item.path, name, item.identity", "rename revalidates the listed identity")
+favorites = main.split("static NSArray<NSDictionary *> *wq_favorites(void)", 1)[1].split("static NSUInteger wq_favorite_index", 1)[0]
+require(favorites, '[entry[@"path"] isKindOfClass:NSString.class]', "stored favorites are type-checked")
 require(main, "links or special files (pipes, sockets) are removed without a backup", "delete confirmation discloses unbacked entries")
 forbid(main, "wq_tree_count(path, 1000000, &files, &bytes)", "delete count that lumps links with backed-up files")
 text_save = main.split("- (void)toggleEdit:", 1)[1].split("- (void)share:", 1)[0]
@@ -187,8 +189,14 @@ forbid(text_save, "wq_file_version(", "post-write pathname version adoption")
 require(header, "void wq_share_cancel(UIViewController *host);", "share cancellation API")
 cache = (ROOT / "WQCache.m").read_text()
 require(cache, "_cleanRequiresRescan", "clean requires rescan after a validation failure")
+forbid(cache, "_scanLimited", "unused cache scan-limited state")
 require(cache, "item.selected = !item.limited", "limited cache rows are not selected")
 require(cache, "if (item.crashLogs)", "crash-log context menu branch")
+cache_menu = cache.split("contextMenuConfigurationForRowAtIndexPath", 1)[1].split("UIContextMenuConfiguration configurationWithIdentifier", 1)[0]
+require(cache_menu, "item.targets.count == 0", "cache menu refuses a row without targets")
+require(cache_menu, "item.targets.count != 2", "cache menu refuses an app row with incomplete targets")
+cache_excluded = cache.split("- (void)excludedAppsChanged", 1)[1].split("- (void)rebuildVisibleItems", 1)[0]
+require(cache_excluded, "_handDeselected containsObject:WQCacheSelectionKey(it)", "re-included app keeps a manual deselection")
 require(cache, "NSUInteger appCount = 0;", "cache header excludes crash logs from app count")
 require(cache, "self.refreshControl = [UIRefreshControl new];", "cache refresh control")
 require(cache, "WQScanTaskChangedNotification", "cache reconnects to application-owned scan state")
@@ -214,6 +222,18 @@ require(sharing, "wq_alert_action(@\"Cancel\"", "folder share cancel action")
 clear_preparation = sharing.split("static void wq_clear_preparation", 1)[1].split("static BOOL wq_present_share", 1)[0]
 require(clear_preparation, "if (!host) return;", "nil weak host association guard")
 
+
+# Excluding an app took a second tap: the cache of excluded ids was cleared by
+# a notification observer that could run after the Apps list or the Cache
+# Cleaner had already rebuilt their rows from the same notification.
+excluded_setter = ui.split("void wq_set_app_excluded(", 1)[1].split("\n}\n", 1)[0]
+require(excluded_setter, "gExcludedIDs = nil;", "exclude cache cleared where the list is written")
+if excluded_setter.index("gExcludedIDs = nil;") > excluded_setter.index("postNotificationName:WQExcludedAppsChangedNotification"):
+    raise AssertionError("exclude cache must be cleared before WQExcludedAppsChangedNotification is posted")
+if excluded_setter.index("wq_excluded_apps()") < excluded_setter.index("@synchronized (WQExcludedAppsChangedNotification)"):
+    raise AssertionError("the excluded-apps read-modify-write must be inside the lock")
+forbid(ui, "usingBlock:^(NSNotification *__unused n) { generation++; }", "exclude cache cleared by a notification observer")
+
 print("browser UI regression checks: PASS")
 
 # App backups never come out empty because access wasn't there yet, and an
@@ -222,3 +242,5 @@ apps = (ROOT / "WQApps.m").read_text()
 require(apps, "NSArray<NSString *> *top = wq_list(container, &listError);", "backup lists the container before choosing parts")
 forbid(apps, "errno == ENOENT) continue;   // the app has none", "part skipped on an ENOENT that may be a missing token")
 require(apps, "if (!parts.count) {", "empty backups are refused on restore")
+apps_refresh = apps.split("- (void)refreshBackups", 1)[1].split("- (void)setBusy:", 1)[0]
+require(apps_refresh, "if (generation != self->_scanGeneration || self->_scanning) {\n                self->_refreshingBackups = NO;", "backup refresh clears its flag on an early return")

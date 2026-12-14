@@ -2125,7 +2125,7 @@ typedef struct {
 
 static BOOL wq_tree_fail(WQTreeDelete *ctx, NSString *path, NSString *error)
 {
-    ctx->error = [NSString stringWithFormat:@"%@: %@", path.lastPathComponent, error ?: @"failed"];
+    ctx->error = [NSString stringWithFormat:@"%@: %@", path.lastPathComponent, error ?: WQLocalized(@"failed")];
     return NO;
 }
 
@@ -2623,12 +2623,12 @@ NSUInteger wq_move_batch(NSArray<NSString *> *paths, NSArray *identities, NSStri
         BOOL moved = !error && wq_move_expecting(path, destDir, identity, &error);
         if (moved) continue;
         if (!stopped[family]) {
-            stopped[family] = error ?: @"failed";
+            stopped[family] = error ?: WQLocalized(@"failed");
             if (paths.count > 1)
                 wq_log(@"move: %@ did not move (%@); the other files of its database stay too", path, error ?: @"failed");
         }
         failed++;
-        if (!first) first = [NSString stringWithFormat:@"%@: %@", path.lastPathComponent, error ?: @"failed"];
+        if (!first) first = [NSString stringWithFormat:@"%@: %@", path.lastPathComponent, error ?: WQLocalized(@"failed")];
     }
     if (firstError) *firstError = first;
     return failed;

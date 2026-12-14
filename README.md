@@ -28,8 +28,11 @@ don't: iOS 26 hands WQ Files only placeholder icons and doesn't let it read
 other apps' bundles, so apps show a placeholder (see App Store Icons below).
 
 **iOS 16, 17 and 18:** supported through hotd0g, which reaches
-`/private/var/mobile/Containers`, `/private/var/mobile/Media` and
-`/private/var/mobile/Library` (mobile-owned files). The container parents can
+`/private/var/mobile/Containers` and `/private/var/mobile/Media`. Folders
+under `/private/var/mobile/Library` are refused there: `Logs/CrashReporter`
+on every iOS 15 to 18 device tested, and all of Library on iOS 18.7.8
+([#98](https://github.com/kolbicz/WQFiles/issues/98)); iPadOS 27 opens them.
+The container parents can
 be listed directly after hotd0g grants them, so App Data, Extension Data,
 Internal Daemons and App Groups appear without the hours-long
 "Scan all files?" pass. App names come from the LaunchServices database, which
@@ -60,13 +63,17 @@ Tested by the maintainer on:
 | iPhone 17 Pro Max (iPhone18,2) | 27.0.1 | worse_query |
 | iPad Air 5 (iPad13,17) | iPadOS 27.0.1 | worse_query and hotd0g |
 | iPhone 16 Pro Max (iPhone17,2) | 27.2.1 | worse_query |
-| iPhone 14 Pro (iPhone15,2) | 26.7.1 | worse_query |
+| iPhone 14 Pro (iPhone15,2) | 26.7.1 | worse_query and hotd0g |
 | iPhone 16 Pro Max (iPhone17,2) | 18.5 | hotd0g |
+| iPhone 11 (iPhone12,1) | 18.0.1 | hotd0g (signed, and TrollStore Lite) |
+| iPad Pro 10.5" (iPad7,3) | iPadOS 17.7.11 | hotd0g (TrollStore Lite) |
 | iPhone 15 Pro Max (iPhone16,2) | 17.3.1 | hotd0g |
 | iPhone 11 Pro (iPhone12,3) | 16.4.1 | hotd0g |
-| iPad Air 2 (iPad5,3) | iPadOS 15.8.8 | hotd0g |
+| iPad Air 2 (iPad5,3) | iPadOS 15.8.8 | hotd0g (signed, and TrollStore) |
 
-hotd0g was tested with a free certificate. Users have also reported WQ Files
+hotd0g was tested with a free certificate, and with TrollStore Lite using
+WQFiles-trollstore.tipa (WQFiles.ipa has no application-identifier, which
+hotd0g needs at least on iOS 16 and 17). Users have also reported WQ Files
 working on iOS 26.5, 26.7.3, 27.2 and 27.3 beta 1. On iOS 27.3 beta 2 or later,
 and on iOS 15 to 18, hotd0g is used; see [Access routes](#access-routes) for
 its signing requirements.
@@ -154,7 +161,7 @@ hotd0g's two primitives (PhotosFileProvider path traversal and LocalStorage
 | `/private/var/mobile` | yes | the mobile home itself; Documents, tmp and anything else mobile-owned |
 | `/private/var/mobile/Containers` | yes | app data, extension data, internal daemons, app groups |
 | `/private/var/mobile/Media` | yes | DCIM, PhotoData, Books, downloads |
-| `/private/var/mobile/Library` | yes | Mail, Messages, Safari, Notes, Preferences, caches, Mobile Documents |
+| `/private/var/mobile/Library` | iOS 27 only (refused on iOS 15 to 18) | Mail, Messages, Safari, Notes, Preferences, caches, Mobile Documents |
 | `/private/var/containers/Bundle/Application` | **no** | app bundles (`Info.plist`, `Assets.car`, icon PNGs) |
 | `/private/var/containers/Data/System` | **no** | System Data |
 | `/private/var/containers/Shared/SystemGroup` | **no** | system groups, including lsd's icon cache |
@@ -745,6 +752,12 @@ https://raw.githubusercontent.com/kolbicz/WQFiles/main/source.json
 ```
 
 Or download `WQFiles.ipa` from [Releases](https://github.com/kolbicz/WQFiles/releases) and sign it yourself.
+With TrollStore or TrollStore Lite, install `WQFiles-trollstore.tipa` instead.
+
+**[Sideload WQ Files properly](docs/sideloading.md)** compares the tools
+(AltStore, SideStore, Impactor, Sideloadly, LiveContainer, certificate
+signers, Signulous, TrollStore) and covers every signing problem reported so
+far.
 
 **Install from FlekSt0re** opens WQ Files on [FlekStore](https://flekstore.com/WQFiles).
 
