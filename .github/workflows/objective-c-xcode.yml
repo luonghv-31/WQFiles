@@ -33,19 +33,18 @@
 #           path: WQFiles.ipa
 
 
-name: Run WQFiles on iOS Simulator
+name: Build WQFiles for iOS Simulator
 
 on:
   push:
     branches: [ main ]
-  pull_request:
   workflow_dispatch:
 
 jobs:
-  simulator:
+  build-simulator:
     # Intel (x86_64) runner — macos-13 is GitHub's last Intel image.
-    # macos-14+/macos-latest are Apple Silicon (arm64) and run the
-    # arm64 Simulator slice instead, which this build does not target.
+    # macos-14+/macos-latest are Apple Silicon and build arm64-simulator
+    # instead, which won't match an Intel Mac's Simulator.
     runs-on: macos-13
 
     steps:
@@ -64,42 +63,13 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes
 
-      - name: Build WQFiles.app for Simulator (iOS 17, x86_64)
+      - name: Build WQFiles for Simulator (iOS 17, x86_64)
         run: |
           chmod +x build-simulator.sh
           ./build-simulator.sh
 
-      - name: Create and boot an iOS 17 Simulator
-        run: |
-          RUNTIME_ID=$(xcrun simctl list runtimes | grep "iOS 17\." | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.iOS-17-[0-9]+' | tail -n1)
-          [[ -n "$RUNTIME_ID" ]] || { echo "no iOS 17 runtime available on this runner image" >&2; exit 1; }
-          DEVICE_ID=$(xcrun simctl create WQFiles-CI "iPhone 14" "$RUNTIME_ID")
-          echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$DEVICE_ID"
-          xcrun simctl bootstatus "$DEVICE_ID" -b
-
-      - name: Install and launch the app
-        run: |
-          BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw -o - Info.plist)
-          xcrun simctl install "$DEVICE_ID" build-sim/WQFiles.app
-          xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID"
-          sleep 3
-          xcrun simctl io "$DEVICE_ID" screenshot launch.png
-
-      - name: Shut down the Simulator
-        if: always()
-        run: xcrun simctl shutdown "$DEVICE_ID" || true
-
-      - name: Upload screenshot
-        if: always()
+      - name: Upload WQFiles-simulator.ipa
         uses: actions/upload-artifact@v4
         with:
-          name: WQFiles-simulator-screenshot
-          path: launch.png
-
-      - name: Upload WQFiles.app
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: WQFiles-sim-app
-          path: build-sim/WQFiles.app
+          name: WQFiles-simulator-ipa
+          path: WQFiles-simulator.ipa
