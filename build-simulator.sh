@@ -43,9 +43,13 @@ xcrun --sdk iphonesimulator swiftc -target "$SWIFT_TARGET" -sdk "$SDK" -module-n
     -c WQShortcuts.swift -o "$SWIFT_OBJECT"
 [[ -f "$SWIFT_OBJECT" && -f "$OUT/WQShortcutsIntents.swiftconstvalues" ]] || fail "swiftc wrote no Shortcuts object or constant values"
 
+# -Wno-deprecated-declarations: with a 17.0 minimum, the SDK now treats
+# APIs deprecated as of iOS 17 (e.g. traitCollectionDidChange:) as a hard
+# -Werror failure. The source still targets 15.0 for the real device build
+# (build.sh), so this is a Simulator-build-only relaxation, not a source fix.
 xcrun --sdk iphonesimulator clang -fobjc-arc -fmodules -fmodules-cache-path="$OUT/ModuleCache" -arch "$SIM_ARCH" \
     -mios-simulator-version-min="$SIM_IOS_VERSION" \
-    -isysroot "$SDK" -Wall -Wextra -Werror -O0 -g ${WQ_EXTRA_CFLAGS:-} \
+    -isysroot "$SDK" -Wall -Wextra -Werror -Wno-deprecated-declarations -O0 -g ${WQ_EXTRA_CFLAGS:-} \
     -framework UIKit -framework Foundation -framework Security -framework UniformTypeIdentifiers -framework JavaScriptCore \
     -weak_framework AppIntents \
     WQCore.m WQAccess.m WQScanTask.m WQLocalization.m WQLaunchServices.m WQUI.m WQSharing.m WQApps.m WQCache.m WQPlistEditor.m WQHexViewer.m WQSQLiteViewer.m WQSQLiteSave.m WQHealth.m WQTrash.m WQArchive.m WQSyntax.m WQMediaStream.m WQWebServer.m WQTheme.m WQInspector.m WQShortcuts.m WQCrash.m WQHotdog.m main.m "$SWIFT_OBJECT" \
