@@ -1,33 +1,105 @@
-name: Build WQFiles IPA
+# name: Build WQFiles IPA
+
+# on:
+#   push:
+#     branches: [ main ]
+#   workflow_dispatch:
+
+# jobs:
+#   build:
+#     runs-on: macos-latest
+
+#     steps:
+#       - name: Checkout code
+#         uses: actions/checkout@v4
+
+#       - name: Select latest Xcode
+#         run: |
+#           ls -d /Applications/Xcode*.app
+#           LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+#           echo "Using Xcode: $LATEST_XCODE"
+#           sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+#           xcodebuild -version
+
+#       - name: Build IPA
+#         run: |
+#           chmod +x build.sh
+#           WQ_SKIP_PREFLIGHT=1 ./build.sh
+
+#       - name: Upload WQFiles IPA
+#         uses: actions/upload-artifact@v4
+#         with:
+#           name: WQFiles-IPA
+#           path: WQFiles.ipa
+
+
+name: Run WQFiles on iOS Simulator
 
 on:
   push:
     branches: [ main ]
+  pull_request:
   workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: macos-latest
+  simulator:
+    # Intel (x86_64) runner — macos-13 is GitHub's last Intel image.
+    # macos-14+/macos-latest are Apple Silicon (arm64) and run the
+    # arm64 Simulator slice instead, which this build does not target.
+    runs-on: macos-13
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Select latest Xcode
+      - name: Select an Xcode with iOS 17 Simulator runtime
         run: |
-          ls -d /Applications/Xcode*.app
-          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
-          echo "Using Xcode: $LATEST_XCODE"
-          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          for app in $(ls -d /Applications/Xcode*.app | sort -rV); do
+            sudo xcode-select -s "$app/Contents/Developer"
+            if xcrun simctl list runtimes | grep -q "iOS 17\."; then
+              echo "Using $app"
+              break
+            fi
+          done
           xcodebuild -version
+          xcrun simctl list runtimes
 
-      - name: Build IPA
+      - name: Build WQFiles.app for Simulator (iOS 17, x86_64)
         run: |
-          chmod +x build.sh
-          WQ_SKIP_PREFLIGHT=1 ./build.sh
+          chmod +x build-simulator.sh
+          ./build-simulator.sh
 
-      - name: Upload WQFiles IPA
+      - name: Create and boot an iOS 17 Simulator
+        run: |
+          RUNTIME_ID=$(xcrun simctl list runtimes | grep "iOS 17\." | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.iOS-17-[0-9]+' | tail -n1)
+          [[ -n "$RUNTIME_ID" ]] || { echo "no iOS 17 runtime available on this runner image" >&2; exit 1; }
+          DEVICE_ID=$(xcrun simctl create WQFiles-CI "iPhone 14" "$RUNTIME_ID")
+          echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE_ID"
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+
+      - name: Install and launch the app
+        run: |
+          BUNDLE_ID=$(plutil -extract CFBundleIdentifier raw -o - Info.plist)
+          xcrun simctl install "$DEVICE_ID" build-sim/WQFiles.app
+          xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID"
+          sleep 3
+          xcrun simctl io "$DEVICE_ID" screenshot launch.png
+
+      - name: Shut down the Simulator
+        if: always()
+        run: xcrun simctl shutdown "$DEVICE_ID" || true
+
+      - name: Upload screenshot
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: WQFiles-IPA
-          path: WQFiles.ipa
+          name: WQFiles-simulator-screenshot
+          path: launch.png
+
+      - name: Upload WQFiles.app
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WQFiles-sim-app
+          path: build-sim/WQFiles.app
