@@ -12,6 +12,11 @@ cd "$ROOT"
 SIM_IOS_VERSION=17.0
 SIM_ARCH=x86_64
 OUT_APP=${WQFILES_SIM_APP:-"$ROOT/build-sim/WQFiles.app"}
+# Packaged as Payload/WQFiles.app so it's a single file to download — NOT a
+# real device IPA. Unzip it (or just rename to .zip) to get WQFiles.app, then
+# either drag it onto the Simulator window or:
+#   xcrun simctl install booted /path/to/WQFiles.app
+OUT_IPA=${WQFILES_SIM_IPA:-"$ROOT/WQFiles-simulator.ipa"}
 
 plist_value() { plutil -extract "$1" raw -o - "$2"; }
 fail() { echo "simulator build failed: $*" >&2; exit 1; }
@@ -107,3 +112,14 @@ mkdir -p "$(dirname "$OUT_APP")"
 rm -rf "$OUT_APP"
 cp -R "$APP" "$OUT_APP"
 echo "wrote $OUT_APP"
+
+# Also zip it up as Payload/WQFiles.app, named .ipa only so it's one file to
+# download. Install by unzipping and using simctl install / drag-and-drop —
+# this will NOT install through a normal sideloading tool.
+PAYLOAD_DIR=$(mktemp -d "$ROOT/.WQFiles-sim-payload.XXXXXX")
+mkdir -p "$PAYLOAD_DIR/Payload"
+cp -R "$APP" "$PAYLOAD_DIR/Payload/WQFiles.app"
+rm -f "$OUT_IPA"
+(cd "$PAYLOAD_DIR" && zip -qry "$OUT_IPA" Payload)
+rm -rf "$PAYLOAD_DIR"
+echo "wrote $OUT_IPA (unzip to get WQFiles.app for the Simulator)"
