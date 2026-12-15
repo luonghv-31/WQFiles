@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "čitanje preko kraja datoteke";
 "the file changed while it was playing" = "datoteka se promijenila tijekom reprodukcije";
 "the file is shorter than when it was opened" = "datoteka je kraća nego pri otvaranju";
+"Locations" = "Lokacije";

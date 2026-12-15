@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "读取超出文件末尾";
 "the file changed while it was playing" = "播放时文件已更改";
 "the file is shorter than when it was opened" = "文件比打开时更短";
+"Locations" = "位置";

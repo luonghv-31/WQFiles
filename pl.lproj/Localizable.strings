@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "odczyt poza końcem pliku";
 "the file changed while it was playing" = "plik zmienił się podczas odtwarzania";
 "the file is shorter than when it was opened" = "plik jest krótszy niż przy otwarciu";
+"Locations" = "Lokalizacje";

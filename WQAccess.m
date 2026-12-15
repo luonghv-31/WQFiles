@@ -1216,8 +1216,7 @@ static BOOL wq_mutation_open(NSString *path, NSDictionary *expected, WQMutation 
         return NO;
     }
     NSString *parent = path.stringByDeletingLastPathComponent;
-    mutation->parent = WQOpenDirectoryNoLinksFlags(parent, O_SEARCH);
-    if (mutation->parent < 0 && wq_is_denied(errno) && wq_grant(parent)) mutation->parent = WQOpenDirectoryNoLinksFlags(parent, O_SEARCH);
+    mutation->parent = wq_open_directory_flags(parent, O_SEARCH);
     if (mutation->parent >= 0) {
         mutation->fd = WQOpenRegularAt(mutation->parent, path.lastPathComponent.fileSystemRepresentation, flags, 0);
         if (mutation->fd < 0 && wq_is_denied(errno) && wq_grant(path))
@@ -1877,10 +1876,26 @@ BOOL wq_delete_backup(NSString *path, NSString **errorText)
     return rc == 0;
 }
 
+// Says once per launch that the component walk is refused and folders are
+// opened in one checked call instead (iOS 15, issue #102).
+static void wq_note_single_open(NSString *path, const WQNoLinksReport *report)
+{
+    if (!report->singleOpen) return;
+    static BOOL noted;
+    @synchronized ([NSFileManager class]) {
+        if (noted) return;
+        noted = YES;
+    }
+    wq_log(@"open: walking down to %@ was refused (%@); opening folders in one call, checked against their real path",
+           path, wq_errno(report->walkError));
+}
+
 static int wq_open_directory_flags(NSString *path, int flags)
 {
-    int fd = WQOpenDirectoryNoLinksFlags(path, flags);
-    if (fd < 0 && wq_is_denied(errno) && wq_grant(path)) fd = WQOpenDirectoryNoLinksFlags(path, flags);
+    WQNoLinksReport report;
+    int fd = WQOpenDirectoryNoLinksReport(path, flags, &report);
+    if (fd < 0 && wq_is_denied(errno) && wq_grant(path)) fd = WQOpenDirectoryNoLinksReport(path, flags, &report);
+    if (fd >= 0) wq_note_single_open(path, &report);
     return fd;
 }
 

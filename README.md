@@ -31,7 +31,8 @@ other apps' bundles, so apps show a placeholder (see App Store Icons below).
 `/private/var/mobile/Containers` and `/private/var/mobile/Media`. Folders
 under `/private/var/mobile/Library` are refused there: `Logs/CrashReporter`
 on every iOS 15 to 18 device tested, and all of Library on iOS 18.7.8
-([#98](https://github.com/kolbicz/WQFiles/issues/98)); iPadOS 27 opens them.
+([#98](https://github.com/kolbicz/WQFiles/issues/98)). iOS 27 opens them,
+except some on iOS 27.2.1 (see the table below).
 The container parents can
 be listed directly after hotd0g grants them, so App Data, Extension Data,
 Internal Daemons and App Groups appear without the hours-long
@@ -100,7 +101,12 @@ there, and WQ Files shows a notice instead of scanning.
 - **System Groups**: the parent cannot be listed on 27.0.1, so known container
   names are tried one by one; tap **+** to try another name. Covers the
   MobileGestalt cache and the configuration-profiles (Supervision) folder.
-- **Go to Path** for any absolute path.
+- **Go to Path** for any absolute path. The paths you opened there are listed
+  under it (up to 20, newest first): tap one to open it again, tap its × or
+  swipe it away to remove it. Below them are the escape's root folders:
+  `/private/var/mobile/Containers`, `Media`, and `Library` (iOS 26 and later).
+- **Home**: the house button next to Back returns to the start screen in one
+  tap, on every folder level and from the Apps, Clean and Backups tabs.
 
 With worse_query on iOS 26/27 the container parents can't be listed, so App
 Data, Extension Data and App Groups come from the LaunchServices database,
@@ -161,7 +167,7 @@ hotd0g's two primitives (PhotosFileProvider path traversal and LocalStorage
 | `/private/var/mobile` | yes | the mobile home itself; Documents, tmp and anything else mobile-owned |
 | `/private/var/mobile/Containers` | yes | app data, extension data, internal daemons, app groups |
 | `/private/var/mobile/Media` | yes | DCIM, PhotoData, Books, downloads |
-| `/private/var/mobile/Library` | iOS 27 only (refused on iOS 15 to 18) | Mail, Messages, Safari, Notes, Preferences, caches, Mobile Documents |
+| `/private/var/mobile/Library` | iOS 27 only (refused on iOS 15 to 18); on iOS 27.2.1, Library and `Logs/CrashReporter` open, but `Caches` and `Preferences` are refused ([#101](https://github.com/kolbicz/WQFiles/issues/101)) | Mail, Messages, Safari, Notes, Preferences, caches, Mobile Documents |
 | `/private/var/containers/Bundle/Application` | **no** | app bundles (`Info.plist`, `Assets.car`, icon PNGs) |
 | `/private/var/containers/Data/System` | **no** | System Data |
 | `/private/var/containers/Shared/SystemGroup` | **no** | system groups, including lsd's icon cache |
@@ -323,8 +329,9 @@ between them.
   copy it, or tap **Permissions** to change them).
 - **••• menu**: **Search Inside Folders…** (names in all subfolders),
   **Largest Files** (the 100 biggest below the folder) and **Add to
-  Favorites**. Favorites are listed on the start screen (under Tools in the
-  classic design).
+  Favorites**. Favorites are listed on the start screen, at the top on new
+  installations; the Favorites header's ••• menu moves them under Tools
+  (classic design: under Tools).
 - **ZIP**: **Compress** creates a ZIP next to the items. **Extract**
   (long-press a .zip, or tap it → **Extract and Open**) unpacks it into a new
   folder. Entries that would land outside that folder, encrypted ZIPs and
@@ -399,7 +406,7 @@ Log in an issue if you want the cause looked at.
 | **Show Item Counts** | Off | Folders show how many items they hold. Every subfolder is listed for this, which slows down folders with many subfolders. |
 | **Show Folder Sizes** | Off | Folders, App Data included, show their size, measured in the background with the rows on screen first. Kept for ten minutes; pull down to measure again. Sorting by size uses them once every folder is measured. |
 | **Keep Data Before Restore** | On | Restoring an app or file backup first backs up what's there now, so a failed restore can be undone. Off: that backup is deleted once the restore succeeded. |
-| **Reopen Last Folder** | On | WQ Files starts in the folder you were in, once the startup check has passed. |
+| **Reopen Last Folder** | Off (on for installations from before 0.9.72) | WQ Files starts in the folder you were in, once the startup check has passed. |
 | **Check for Updates** | On | At most twice a day, downloads the public `source.json` from this repository and shows a note on the start screen when a newer version is out. This is the only connection WQ Files makes itself (Wi-Fi Sharing only listens while its screen is open); nothing about the device or its data is sent. Off: WQ Files stays fully offline. |
 | **New Design** | On | The start screen with container cards and Home, Apps, Clean and Backups tabs; Settings opens from the gear. Off: the classic design, one list with Containers, Tools and Settings. Takes effect right away. |
 | **App Store Icons** | Off | Fetches app icons from Apple; see [App names and icons](#app-names-and-icons). |
@@ -538,7 +545,7 @@ shown in place of the result. Two examples are in
 
 ## Themes
 
-**Settings → Theme** sets the colors of the new design: **Default**, **Custom Color** (pick one color, WQ Files derives the rest) or a theme you import. **Plain Background** works with all of them, and **Colored Cards** (on by default) tints the start screen's cards in the color of their icon. A theme also colors the Wi-Fi Sharing page.
+**Settings → Theme → Home** picks the start screen's layout: **Default** (glass cards), **Flow** (solid cards with wave lines; the default for new installations) or **Minimal**. An update keeps the layout that was in use. **Settings → Theme** also sets the colors of the new design: **Default**, **Custom Color** (pick one color, WQ Files derives the rest) or a theme you import. **Plain Background** works with all of them, and **Colored Cards** (on by default) tints the start screen's cards in the color of their icon. A theme also colors the Wi-Fi Sharing page.
 
 A theme is a small JSON file with the extension `.wqtheme`. Open one with WQ Files (share sheet or Files app) or use **Import Theme…**; **Export Current Colors…** writes the colors you use now as a starting point. WQ Files comes with the two themes in [`themes/`](themes) (Midnight and Sunset) built in; an imported theme with the same name replaces the built-in one.
 

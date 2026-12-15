@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "อ่านเกินจุดสิ้นสุดของไฟล์";
 "the file changed while it was playing" = "ไฟล์เปลี่ยนไประหว่างการเล่น";
 "the file is shorter than when it was opened" = "ไฟล์สั้นกว่าตอนที่เปิด";
+"Locations" = "ตำแหน่ง";

@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "olvasás a fájl végén túl";
 "the file changed while it was playing" = "a fájl megváltozott lejátszás közben";
 "the file is shorter than when it was opened" = "a fájl rövidebb, mint a megnyitáskor";
+"Locations" = "Helyek";

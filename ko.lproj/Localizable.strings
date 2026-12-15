@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "파일 끝을 넘어 읽었습니다";
 "the file changed while it was playing" = "재생 중에 파일이 변경되었습니다";
 "the file is shorter than when it was opened" = "파일이 열었을 때보다 짧습니다";
+"Locations" = "위치";

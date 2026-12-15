@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "luettiin tiedoston lopun ohi";
 "the file changed while it was playing" = "tiedosto muuttui toiston aikana";
 "the file is shorter than when it was opened" = "tiedosto on lyhyempi kuin avattaessa";
+"Locations" = "Sijainnit";

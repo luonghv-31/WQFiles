@@ -1382,3 +1382,4 @@
 "read past the end of the file" = "قراءة تتجاوز نهاية الملف";
 "the file changed while it was playing" = "تغيّر الملف أثناء التشغيل";
 "the file is shorter than when it was opened" = "الملف أقصر مما كان عليه عند فتحه";
+"Locations" = "المواقع";

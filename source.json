@@ -21,6 +21,15 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "0.9.72",
+          "buildVersion": "138",
+          "date": "2026-12-14",
+          "size": 3983302,
+          "downloadURL": "https://github.com/kolbicz/WQFiles/releases/download/v0.9.72/WQFiles.ipa",
+          "localizedDescription": "Cache Cleaner works on iOS 15 again, a Home button on every folder screen, Go to Path remembers your paths and jumps to the escapes' roots, Exclude takes effect on the first tap, more texts translated. New installations start with Flow.",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.9.71",
           "buildVersion": "137",
           "date": "2026-12-13",

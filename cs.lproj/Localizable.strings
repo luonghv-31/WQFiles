@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "čtení za koncem souboru";
 "the file changed while it was playing" = "soubor se během přehrávání změnil";
 "the file is shorter than when it was opened" = "soubor je kratší než při otevření";
+"Locations" = "Umístění";

@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "dosyanın sonunun ötesinde okuma";
 "the file changed while it was playing" = "dosya oynatılırken değişti";
 "the file is shorter than when it was opened" = "dosya açıldığından daha kısa";
+"Locations" = "Konumlar";

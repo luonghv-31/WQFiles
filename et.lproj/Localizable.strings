@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "lugemine üle faili lõpu";
 "the file changed while it was playing" = "fail muutus esitamise ajal";
 "the file is shorter than when it was opened" = "fail on lühem kui avamisel";
+"Locations" = "Asukohad";

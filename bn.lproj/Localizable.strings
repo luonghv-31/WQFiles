@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "ফাইলের শেষের বাইরে পড়া হয়েছে";
 "the file changed while it was playing" = "চলানোর সময় ফাইলটি বদলে গেছে";
 "the file is shorter than when it was opened" = "খোলার সময়ের চেয়ে ফাইলটি ছোট";
+"Locations" = "অবস্থান";

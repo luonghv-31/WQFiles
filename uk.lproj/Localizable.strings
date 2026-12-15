@@ -1386,3 +1386,4 @@
 "read past the end of the file" = "читання за кінцем файлу";
 "the file changed while it was playing" = "файл змінився під час відтворення";
 "the file is shorter than when it was opened" = "файл коротший, ніж під час відкриття";
+"Locations" = "Розташування";
