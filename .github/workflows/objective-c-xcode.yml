@@ -33,40 +33,40 @@
 #           path: WQFiles.ipa
 
 
-name: Build WQFiles for iOS Simulator
+# name: Build WQFiles for iOS Simulator
 
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+# on:
+#   push:
+#     branches: [ main ]
+#   workflow_dispatch:
 
-jobs:
-  build-simulator:
-    # Intel (x86_64) runner — macos-13 is GitHub's last Intel image.
-    # macos-14+/macos-latest are Apple Silicon and build arm64-simulator
-    # instead, which won't match an Intel Mac's Simulator.
-    runs-on: macos-latest
+# jobs:
+#   build-simulator:
+#     # Intel (x86_64) runner — macos-13 is GitHub's last Intel image.
+#     # macos-14+/macos-latest are Apple Silicon and build arm64-simulator
+#     # instead, which won't match an Intel Mac's Simulator.
+#     runs-on: macos-latest
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+#     steps:
+#       - name: Checkout code
+#         uses: actions/checkout@v4
 
-      - name: Select latest Xcode
-        run: |
-          ls -d /Applications/Xcode*.app
-          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
-          echo "Using Xcode: $LATEST_XCODE"
-          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
-          xcodebuild -version
+#       - name: Select latest Xcode
+#         run: |
+#           ls -d /Applications/Xcode*.app
+#           LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+#           echo "Using Xcode: $LATEST_XCODE"
+#           sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+#           xcodebuild -version
 
 
-      - name: Build WQFiles for Simulator (iOS 17, x86_64)
-        run: |
-          chmod +x build-simulator.sh
-          ./build-simulator.sh
+#       - name: Build WQFiles for Simulator (iOS 17, x86_64)
+#         run: |
+#           chmod +x build-simulator.sh
+#           ./build-simulator.sh
 
-      - name: Upload WQFiles-simulator.ipa
-        uses: actions/upload-artifact@v4
-        with:
-          name: WQFiles-simulator-ipa
-          path: WQFiles-simulator.ipa
+#       - name: Upload WQFiles-simulator.ipa
+#         uses: actions/upload-artifact@v4
+#         with:
+#           name: WQFiles-simulator-ipa
+#           path: WQFiles-simulator.ipa
