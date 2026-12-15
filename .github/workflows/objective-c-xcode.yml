@@ -1,4 +1,4 @@
-name: Build WQFiles IPA
+name: Build WQFiles IPAaa
 
 on:
   push:
