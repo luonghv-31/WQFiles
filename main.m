@@ -42,6 +42,7 @@
 #import "WQMediaStream.h"
 #import "WQInspector.h"
 #import "WQCrash.h"
+#import "WQActivation.h"
 #import <AVKit/AVKit.h>
 #import <AVFoundation/AVFoundation.h>
 #import <objc/runtime.h>
@@ -9421,6 +9422,7 @@ static BOOL wq_crashed_last_run_take(void);
     window.rootViewController = wq_make_root_view_controller();
     [window makeKeyAndVisible];
     self.window = window;
+    wq_activation_start();   // asks the server; shows the key popup until it accepts
     [self applyThemeTint];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(applyThemeTint)
                                                name:WQThemeChangedNotification object:nil];
