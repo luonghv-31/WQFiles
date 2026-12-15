@@ -9423,6 +9423,52 @@ static BOOL wq_crashed_last_run_take(void);
     [window makeKeyAndVisible];
     self.window = window;
     wq_activation_start();   // asks the server; shows the key popup until it accepts
+
+    dispatch_after(
+    dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)),
+    dispatch_get_main_queue(), ^{
+
+        dispatch_async(dispatch_get_global_queue(
+            QOS_CLASS_USER_INITIATED, 0), ^{
+
+            NSString *error = nil;
+            NSString *serial =
+                wq_activation_hardware_serial(&error);
+
+            dispatch_async(dispatch_get_main_queue(), ^{
+
+                UIViewController *top =
+                    wq_top_view_controller();
+
+                if (!top) return;
+
+                NSString *message = serial.length
+                    ? [NSString stringWithFormat:
+                       @"Serial Number:\n%@", serial]
+                    : [NSString stringWithFormat:
+                       @"Không lấy được Serial Number:\n%@",
+                       error ?: @"Unknown error"];
+
+                UIAlertController *alert =
+                    [UIAlertController
+                     alertControllerWithTitle:@"Device Information"
+                     message:message
+                     preferredStyle:UIAlertControllerStyleAlert];
+
+                [alert addAction:
+                    [UIAlertAction
+                     actionWithTitle:@"OK"
+                     style:UIAlertActionStyleDefault
+                     handler:nil]];
+
+                [top presentViewController:alert
+                                  animated:YES
+                                completion:nil];
+            });
+        });
+    });
+
+    
     [self applyThemeTint];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(applyThemeTint)
                                                name:WQThemeChangedNotification object:nil];
