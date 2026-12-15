@@ -22,6 +22,8 @@ void wq_activation_start(void);
 // in the keychain, lost when the data is erased).
 NSString *wq_activation_device_id(NSString *_Nullable *_Nullable source);
 
+NSString *wq_activation_hardware_serial(NSString **why);
+
 // Tries to read the serial number (IOKit first, MobileGestalt second). Nil
 // when the sandbox refuses; `why` then says what failed, for the Log.
 NSString *_Nullable wq_activation_hardware_serial(NSString *_Nullable *_Nullable why);
